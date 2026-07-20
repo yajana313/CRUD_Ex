@@ -1,0 +1,1533 @@
+<title>GVP Book Store — Unit 2 Field Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  /* ===================== Design tokens ===================== */
+  :root{
+    --paper:#FFFFFF;
+    --surface:#FFFFFF;
+    --surface-2:#F3F5F2;
+    --ink:#16211D;
+    --ink-soft:#455049;
+    --ink-faint:#6B7C74;
+    --accent:#1F7A5C;
+    --accent-soft:#E4F1EA;
+    --accent-2:#A8701A;
+    --accent-2-soft:#F5E9D4;
+    --line:rgba(22,33,29,0.13);
+    --line-strong:rgba(22,33,29,0.24);
+    --radius:10px;
+    --shadow:0 1px 2px rgba(22,33,29,0.06), 0 8px 24px rgba(22,33,29,0.06);
+
+    --code-bg:#16211D;
+    --code-text:#E9F1EC;
+    --code-comment:#7C9587;
+    --code-keyword:#7FD9B9;
+    --code-string:#E8ACB1;
+    --code-annotation:#EAC578;
+    --code-number:#9FD1E8;
+    --code-key:#B9D9C6;
+    --code-line:rgba(233,241,236,0.09);
+
+    --serif:Georgia,'Iowan Old Style','Palatino Linotype','Book Antiqua',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+
+    --http-get:#2A6FB0;
+    --http-post:#1F7A5C;
+    --http-put:#A8701A;
+    --http-delete:#B24444;
+  }
+
+  /* Background is pinned to white regardless of OS/browser dark-mode
+     preference - the automatic dark palette is intentionally disabled here. */
+  :root[data-theme="dark"]{
+    --paper:#10160F; --surface:#171F19; --surface-2:#1D2620;
+    --ink:#EAF2EC; --ink-soft:#B7C7BE; --ink-faint:#82988C;
+    --accent:#55DDAA; --accent-soft:#1B3128; --accent-2:#E3A94E; --accent-2-soft:#332512;
+    --line:rgba(234,242,236,0.14); --line-strong:rgba(234,242,236,0.26);
+    --shadow:0 1px 2px rgba(0,0,0,0.3), 0 8px 28px rgba(0,0,0,0.35);
+    --http-get:#7CB6EC; --http-post:#55DDAA; --http-put:#E3A94E; --http-delete:#E58787;
+  }
+  :root[data-theme="light"]{
+    --paper:#FFFFFF; --surface:#FFFFFF; --surface-2:#F3F5F2;
+    --ink:#16211D; --ink-soft:#455049; --ink-faint:#6B7C74;
+    --accent:#1F7A5C; --accent-soft:#E4F1EA; --accent-2:#A8701A; --accent-2-soft:#F5E9D4;
+    --line:rgba(22,33,29,0.13); --line-strong:rgba(22,33,29,0.24);
+    --shadow:0 1px 2px rgba(22,33,29,0.06), 0 8px 24px rgba(22,33,29,0.06);
+    --http-get:#2A6FB0; --http-post:#1F7A5C; --http-put:#A8701A; --http-delete:#B24444;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--sans); line-height:1.7; font-size:16px;
+  }
+  ::selection{ background:var(--accent-soft); }
+  h1,h2,h3,h4{
+    font-family:var(--serif); font-weight:600; color:var(--ink);
+    text-wrap:balance; line-height:1.25; margin:0 0 .5em;
+  }
+  h1{ font-size:clamp(1.9rem,1.5rem + 1.6vw,2.6rem); font-weight:700; }
+  h2{ font-size:clamp(1.4rem,1.25rem + .7vw,1.85rem); margin-top:0; }
+  h3{ font-size:1.2rem; }
+  h4{ font-size:1.02rem; font-family:var(--sans); font-weight:700; }
+  p{ margin:0 0 1.05em; color:var(--ink-soft); max-width:66ch; }
+  a{ color:var(--accent); }
+  code.inline{
+    font-family:var(--mono); font-size:.86em; background:var(--surface-2);
+    border:1px solid var(--line); border-radius:5px; padding:.1em .4em; color:var(--ink);
+  }
+  ul,ol{ color:var(--ink-soft); padding-left:1.3em; max-width:66ch; }
+  li{ margin-bottom:.4em; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* ===================== Shell / layout ===================== */
+  .shell{ display:flex; min-height:100vh; }
+
+  .topbar{
+    display:none; position:sticky; top:0; z-index:40; align-items:center; gap:.75rem;
+    padding:.7rem 1rem; background:var(--surface); border-bottom:1px solid var(--line);
+  }
+  .topbar .brand{ font-family:var(--serif); font-weight:700; font-size:1.05rem; }
+  .hamburger{
+    width:38px; height:38px; border-radius:8px; border:1px solid var(--line); background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto; cursor:pointer;
+  }
+  .hamburger span, .hamburger::before, .hamburger::after{ content:""; display:block; width:16px; height:2px; background:var(--ink); border-radius:2px; }
+  .hamburger{ flex-direction:column; gap:4px; }
+
+  .backdrop{
+    display:none; position:fixed; inset:0; background:rgba(10,14,11,0.4); z-index:35;
+  }
+
+  .sidebar{
+    width:288px; flex:0 0 288px; position:sticky; top:0; align-self:flex-start; height:100vh;
+    overflow-y:auto; background:var(--surface); border-right:1px solid var(--line);
+    padding:1.6rem 1.2rem 3rem;
+  }
+  .sidebar .logo{
+    display:flex; align-items:center; gap:.6rem; margin-bottom:1.4rem; text-decoration:none;
+  }
+  .logo-mark{
+    width:34px; height:34px; border-radius:8px; background:var(--accent); flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; color:var(--surface);
+    font-family:var(--serif); font-weight:700; font-size:1.05rem;
+  }
+  .logo-text{ font-family:var(--serif); font-weight:700; color:var(--ink); font-size:1.02rem; line-height:1.2; }
+  .logo-text small{ display:block; font-family:var(--sans); font-weight:600; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }
+
+  .nav-group{ margin-bottom:1.3rem; }
+  .nav-group-title{
+    font-size:.7rem; letter-spacing:.09em; text-transform:uppercase; font-weight:700;
+    color:var(--ink-faint); margin:0 0 .5rem .5rem;
+  }
+  .nav-group a{
+    display:flex; gap:.5rem; align-items:baseline; text-decoration:none; color:var(--ink-soft);
+    font-size:.89rem; padding:.4rem .5rem; border-radius:7px; line-height:1.35;
+  }
+  .nav-group a:hover{ background:var(--surface-2); color:var(--ink); }
+  .nav-group a[aria-current="true"]{ background:var(--accent-soft); color:var(--accent); font-weight:700; }
+  .nav-num{ font-family:var(--mono); font-size:.76em; color:var(--ink-faint); flex:0 0 auto; min-width:2ch; }
+  .nav-group a[aria-current="true"] .nav-num{ color:var(--accent); }
+
+  .main{ flex:1; min-width:0; }
+  .content{ max-width:740px; margin:0 auto; padding:4.2rem 2rem 8rem; }
+  @media (max-width:640px){ .content{ padding:2.2rem 1.15rem 5rem; } }
+
+  section.block{ padding-top:2.6rem; margin-top:0; scroll-margin-top:1.4rem; }
+  section.block + section.block{ border-top:1px solid var(--line); }
+  .eyebrow{
+    font-family:var(--mono); font-size:.78rem; letter-spacing:.06em; color:var(--accent);
+    text-transform:uppercase; font-weight:700; margin-bottom:.4rem; display:block;
+  }
+
+  /* ===================== Hero ===================== */
+  .hero{ padding-bottom:2.6rem; border-bottom:1px solid var(--line); margin-bottom:.6rem; }
+  .hero .eyebrow{ margin-bottom:.6rem; }
+  .hero p.lede{ font-size:1.08rem; color:var(--ink-soft); max-width:60ch; }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.2rem; }
+  .pill-link{
+    display:inline-flex; align-items:center; gap:.4rem; text-decoration:none;
+    font-size:.86rem; font-weight:600; padding:.5rem .9rem; border-radius:999px;
+    border:1px solid var(--line-strong); color:var(--ink);
+  }
+  .pill-link.primary{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  :root[data-theme="dark"] .pill-link.primary, @media (prefers-color-scheme:dark){ .pill-link.primary{ color:var(--paper); } }
+
+  /* ===================== Prose helpers ===================== */
+  .lead{ font-size:1.05rem; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.2rem 0; }
+  @media (max-width:640px){ .grid-2{ grid-template-columns:1fr; } }
+
+  /* ===================== Callouts ===================== */
+  .note{
+    border-radius:var(--radius); padding:1rem 1.1rem; margin:1.3rem 0; border:1px solid var(--line);
+  }
+  .note-label{
+    display:flex; align-items:center; gap:.5rem; font-size:.72rem; font-weight:800;
+    letter-spacing:.08em; text-transform:uppercase; margin-bottom:.45rem;
+  }
+  .note p, .note ul{ margin-bottom:0; max-width:none; }
+  .note ul{ margin-top:.5rem; }
+  .note--project{ background:var(--accent-soft); border-color:transparent; border-left:3px solid var(--accent); }
+  .note--project .note-label{ color:var(--accent); }
+  .note--try{ background:var(--accent-2-soft); border-color:transparent; border-left:3px solid var(--accent-2); }
+  .note--try .note-label{ color:var(--accent-2); }
+  .dot{ width:7px; height:7px; border-radius:50%; background:currentColor; flex:0 0 auto; }
+
+  /* ===================== Code blocks ===================== */
+  .code-card{
+    border-radius:var(--radius); overflow:hidden; margin:1.3rem 0; box-shadow:var(--shadow);
+    border:1px solid var(--line);
+  }
+  .code-head{
+    display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+    background:var(--surface-2); padding:.5rem .5rem .5rem .9rem; border-bottom:1px solid var(--line);
+  }
+  .code-file{ font-family:var(--mono); font-size:.78rem; color:var(--ink-soft); }
+  .code-file .lang{ color:var(--ink-faint); margin-left:.5em; }
+  .copy-btn{
+    font-family:var(--sans); font-size:.72rem; font-weight:700; color:var(--ink-soft);
+    background:var(--surface); border:1px solid var(--line); border-radius:6px;
+    padding:.32rem .55rem; cursor:pointer;
+  }
+  .copy-btn:hover{ color:var(--ink); border-color:var(--line-strong); }
+  .copy-btn[data-copied="true"]{ color:var(--accent); border-color:var(--accent); }
+  pre.code{
+    margin:0; padding:1rem 1.1rem; overflow-x:auto; background:var(--code-bg); color:var(--code-text);
+  }
+  pre.code code{ font-family:var(--mono); font-size:.84rem; line-height:1.65; white-space:pre; }
+  .tok-comment{ color:var(--code-comment); font-style:italic; }
+  .tok-keyword{ color:var(--code-keyword); }
+  .tok-string{ color:var(--code-string); }
+  .tok-annotation{ color:var(--code-annotation); }
+  .tok-number{ color:var(--code-number); }
+  .tok-key{ color:var(--code-key); }
+
+  /* ===================== Tables ===================== */
+  .table-wrap{ overflow-x:auto; margin:1.2rem 0; border:1px solid var(--line); border-radius:var(--radius); }
+  table{ border-collapse:collapse; width:100%; font-size:.9rem; min-width:480px; }
+  th,td{ text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ background:var(--surface-2); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); font-weight:700; }
+  tr:last-child td{ border-bottom:none; }
+  td code.inline, th code.inline{ white-space:nowrap; }
+
+  .method-badge{
+    display:inline-block; font-family:var(--mono); font-size:.72rem; font-weight:800;
+    padding:.12rem .45rem; border-radius:5px; color:#fff;
+  }
+  .method-badge.get{ background:var(--http-get); }
+  .method-badge.post{ background:var(--http-post); }
+  .method-badge.put{ background:var(--http-put); }
+  .method-badge.delete{ background:var(--http-delete); }
+
+  /* ===================== Flow diagram (MVC architecture) ===================== */
+  .flow{ display:flex; flex-wrap:wrap; align-items:stretch; gap:.5rem; margin:1.4rem 0; }
+  .flow-step{
+    flex:1 1 130px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:.8rem .9rem; box-shadow:var(--shadow);
+  }
+  .flow-step b{ display:block; font-size:.86rem; margin-bottom:.2rem; }
+  .flow-step span{ font-size:.78rem; color:var(--ink-faint); }
+  .flow-arrow{ display:flex; align-items:center; justify-content:center; color:var(--ink-faint); font-size:1.2rem; flex:0 0 auto; }
+  @media (max-width:760px){ .flow{ flex-direction:column; } .flow-arrow{ transform:rotate(90deg); padding:.1rem 0; } }
+
+  /* ===================== File tree ===================== */
+  .tree{ font-family:var(--mono); font-size:.82rem; color:var(--ink-soft); line-height:1.85; }
+
+  /* ===================== Footer nav (prev/next) ===================== */
+  .pagenav{ display:flex; justify-content:space-between; gap:1rem; margin-top:3rem; padding-top:1.4rem; border-top:1px solid var(--line); }
+  .pagenav a{ text-decoration:none; color:var(--ink-soft); font-size:.85rem; }
+  .pagenav a b{ display:block; color:var(--ink); font-family:var(--serif); font-size:1.02rem; }
+
+  /* ===================== Responsive sidebar behavior ===================== */
+  @media (max-width:960px){
+    .topbar{ display:flex; }
+    .sidebar{
+      position:fixed; z-index:36; top:0; left:0; height:100dvh; transform:translateX(-102%);
+      transition:transform .22s ease; box-shadow:var(--shadow);
+    }
+    body.nav-open .sidebar{ transform:translateX(0); }
+    body.nav-open .backdrop{ display:block; }
+  }
+</style>
+
+<div class="shell">
+  <div class="backdrop" id="backdrop"></div>
+
+  <header class="topbar">
+    <button class="hamburger" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><span></span></button>
+    <span class="brand">GVP Book Store — Unit 2 Guide</span>
+  </header>
+
+  <nav class="sidebar" id="sidebar" aria-label="Guide navigation">
+    <a class="logo" href="#top">
+      <span class="logo-mark">GB</span>
+      <span class="logo-text">GVP Book Store<small>Unit 2 field guide</small></span>
+    </a>
+
+    <div class="nav-group">
+      <p class="nav-group-title">Start here</p>
+      <a href="#what-is-spring-boot"><span class="nav-num">·</span>What is Spring Boot?</a>
+      <a href="#project-tour"><span class="nav-num">·</span>The project, at a glance</a>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-title">2.1 — Spring Core</p>
+      <a href="#sec-ioc-di"><span class="nav-num">1</span>IoC &amp; Dependency Injection</a>
+      <a href="#sec-injection-styles"><span class="nav-num">2</span>Constructor vs. Field Injection</a>
+      <a href="#sec-beans-annotations"><span class="nav-num">3</span>Beans &amp; Annotations</a>
+      <a href="#sec-bean-scopes"><span class="nav-num">4</span>Bean Scopes</a>
+      <a href="#sec-bean-lifecycle"><span class="nav-num">5</span>Bean Lifecycle</a>
+      <a href="#sec-config-classes"><span class="nav-num">6</span>Configuration Classes</a>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-title">2.2 — Spring Boot</p>
+      <a href="#sec-auto-config"><span class="nav-num">1</span>Auto Configuration</a>
+      <a href="#sec-starters"><span class="nav-num">2</span>Starter Dependencies</a>
+      <a href="#sec-app-properties"><span class="nav-num">3</span>application.properties</a>
+      <a href="#sec-profiles"><span class="nav-num">4</span>Profiles</a>
+      <a href="#sec-env-properties"><span class="nav-num">5</span>Environment Properties</a>
+      <a href="#sec-logging"><span class="nav-num">6</span>Logging</a>
+      <a href="#sec-clr"><span class="nav-num">7</span>CommandLineRunner</a>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-title">2.3 — Spring MVC</p>
+      <a href="#sec-mvc-architecture"><span class="nav-num">1</span>Architecture</a>
+      <a href="#sec-controllers"><span class="nav-num">2</span>Controllers</a>
+      <a href="#sec-request-mapping"><span class="nav-num">3</span>Request Mapping</a>
+      <a href="#sec-params-pathvars"><span class="nav-num">4</span>Params &amp; Path Variables</a>
+      <a href="#sec-body"><span class="nav-num">5</span>Request &amp; Response Body</a>
+      <a href="#sec-validation"><span class="nav-num">6</span>Validation</a>
+      <a href="#sec-exceptions"><span class="nav-num">7</span>Exception Handling</a>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-title">Wrap-up</p>
+      <a href="#sec-swagger"><span class="nav-num">·</span>Swagger / OpenAPI</a>
+      <a href="#sec-cheatsheet"><span class="nav-num">·</span>Cheat sheet</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="content" id="top">
+
+      <!-- ============ HERO ============ -->
+      <section class="hero">
+        <span class="eyebrow">Unit 2 · Spring Boot Application Development &amp; RESTful Web Services</span>
+        <h1>The GVP Book Store API, explained end to end</h1>
+        <p class="lede">
+          One small Spring Boot project, built to make every line item in the Unit 2 syllabus
+          concrete: Spring Core, Spring Boot, and Spring MVC. No database — just enough
+          in-memory mock data to feel like a real bookstore. This guide walks through the
+          theory for each topic, then shows you the exact code in this project that
+          demonstrates it, and how to try it yourself.
+        </p>
+        <div class="hero-actions">
+          <span class="pill-link primary">▸ mvn spring-boot:run</span>
+          <span class="pill-link">localhost:8080/swagger-ui.html</span>
+          <span class="pill-link">com.gvp.unit2</span>
+        </div>
+      </section>
+
+      <!-- ============ WHAT IS SPRING BOOT ============ -->
+      <section class="block" id="what-is-spring-boot">
+        <span class="eyebrow">Before we start</span>
+        <h2>What is Spring Boot?</h2>
+        <p>
+          Plain <b>Spring Framework</b> is a toolbox: dependency injection, MVC, data
+          access, security — all powerful, all separately configured. Setting up a single
+          working web project by hand used to mean dozens of lines of XML or Java config
+          before you wrote a single feature.
+        </p>
+        <p>
+          <b>Spring Boot</b> is Spring with the toolbox already assembled. Think of renting
+          a furnished apartment instead of an empty shell: the electricity, plumbing and
+          furniture are already installed (auto-configuration), you just move your own
+          belongings in (your code). You add a "starter" dependency, and Spring Boot looks
+          at what's on your classpath and configures sensible defaults for you — an
+          embedded web server, JSON conversion, a validation engine, whatever the starter
+          implies.
+        </p>
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>
+            This app is one <code class="inline">@SpringBootApplication</code>-annotated
+            class. Adding <code class="inline">spring-boot-starter-web</code> to
+            <code class="inline">pom.xml</code> is the only reason an embedded Tomcat
+            server and Spring MVC's request-handling machinery exist at all — nobody wrote
+            a line of server setup code.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ PROJECT TOUR ============ -->
+      <section class="block" id="project-tour">
+        <span class="eyebrow">Orientation</span>
+        <h2>The project, at a glance</h2>
+        <p>
+          The domain is a <b>book store</b>: <code class="inline">Book</code> and
+          <code class="inline">Category</code>. There is no database — a
+          <code class="inline">CommandLineRunner</code> seeds a few books and categories
+          into memory when the app starts, and a REST API lets you list, filter, create,
+          update and delete them. Every architectural layer you'd find in a real
+          production Spring app is here, just backed by a <code class="inline">Map</code>
+          instead of a table.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-file">com/gvp/unit2/ <span class="lang">package layout</span></span>
+          </div>
+          <pre class="code" data-lang="text"><code>com.gvp.unit2
+├── beans/           Spring Core demos: DI styles, scopes, lifecycle, qualifiers
+├── config/          @Configuration classes (AppConfig, SwaggerConfig, AppProperties)
+├── controller/      @RestController classes — the HTTP layer
+├── exception/       Custom exceptions + the global @RestControllerAdvice handler
+├── model/           Plain domain objects: Book, Category
+│   └── dto/         Request/response DTOs, validation rules, ApiResponse/ApiError
+├── repository/      In-memory "repositories" (ConcurrentHashMap, no DB)
+├── runner/          CommandLineRunners: seed data, log startup info
+└── service/         Business logic, sitting between controllers and repositories</code></pre>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Run it yourself</p>
+          <p>From the project root:</p>
+          <ul>
+            <li><code class="inline">mvn spring-boot:run</code> — starts on port 8080</li>
+            <li><code class="inline">http://localhost:8080/swagger-ui.html</code> — interactive API docs</li>
+            <li><code class="inline">http://localhost:8080/api/v1/books</code> — try it straight in the browser</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           2.1 SPRING CORE
+      ========================================================== -->
+
+      <section class="block" id="sec-ioc-di">
+        <span class="eyebrow">2.1.1 · Spring Core</span>
+        <h2>Inversion of Control &amp; Dependency Injection</h2>
+        <p>
+          Normally, an object creates its own dependencies:
+          <code class="inline">new BookServiceImpl(new BookRepository())</code>. The object
+          is in control of construction. <b>Inversion of Control (IoC)</b> flips that: a
+          container builds and owns every object ("bean"), and hands each object the
+          dependencies it declares it needs. The object stops worrying about
+          <i>how</i> to get a <code class="inline">BookRepository</code> — it just
+          declares that it needs one, and the container ("Spring context") provides it.
+          <b>Dependency Injection (DI)</b> is the mechanism the container uses to do that
+          handing-over.
+        </p>
+        <p>
+          Why bother? Because it decouples "what a class needs" from "how that thing is
+          built." Swap a real implementation for a mock in a test, change configuration
+          per environment, or share one instance across a whole app — all without
+          touching the class that merely <i>uses</i> the dependency.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">service/BookServiceImpl.java <span class="lang">java</span></span><button class="copy-btn" type="button">Copy</button></div>
+          <pre class="code" data-lang="java"><code>@Service
+public class BookServiceImpl implements BookService {
+
+    private final BookRepository bookRepository;
+    private final CategoryRepository categoryRepository;
+
+    // Spring sees this constructor, looks up a BookRepository bean and a
+    // CategoryRepository bean in its container, and passes them in here.
+    // BookServiceImpl never calls "new" on either one.
+    public BookServiceImpl(BookRepository bookRepository, CategoryRepository categoryRepository) {
+        this.bookRepository = bookRepository;
+        this.categoryRepository = categoryRepository;
+    }
+}</code></pre>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>
+            Every service, controller and repository is a bean managed by the Spring
+            container. Trace one request: <code class="inline">BookController</code> asks
+            for a <code class="inline">BookService</code>, Spring injects
+            <code class="inline">BookServiceImpl</code>, which itself asks for — and gets
+            injected — a <code class="inline">BookRepository</code> and a
+            <code class="inline">CategoryRepository</code>. Nobody in that chain wrote
+            <code class="inline">new</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-injection-styles">
+        <span class="eyebrow">2.1.2 · Spring Core</span>
+        <h2>Constructor Injection vs. Field Injection</h2>
+        <p>
+          Spring can inject a dependency in two common ways: through the
+          <b>constructor</b>, or directly onto a <b>field</b> with
+          <code class="inline">@Autowired</code>. Both work. They are not equivalent in
+          practice — this project keeps one example of each, side by side, so the
+          difference is visible instead of theoretical.
+        </p>
+
+        <div class="grid-2">
+          <div class="code-card">
+            <div class="code-head"><span class="code-file">GreetingClientConstructor.java</span></div>
+            <pre class="code" data-lang="java"><code>@Component
+public class GreetingClientConstructor {
+
+    private final GreetingService greetingService;
+
+    public GreetingClientConstructor(GreetingService greetingService) {
+        this.greetingService = greetingService;
+    }
+
+    public String greet(String name) {
+        return "[constructor injection] "
+            + greetingService.greet(name);
+    }
+}</code></pre>
+          </div>
+          <div class="code-card">
+            <div class="code-head"><span class="code-file">GreetingClientField.java</span></div>
+            <pre class="code" data-lang="java"><code>@Component
+public class GreetingClientField {
+
+    @Autowired
+    private GreetingService greetingService;
+
+    public String greet(String name) {
+        return "[field injection] "
+            + greetingService.greet(name);
+    }
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Question</th><th>Constructor injection</th><th>Field injection</th></tr></thead>
+            <tbody>
+              <tr><td>Can the field be <code class="inline">final</code>?</td><td>Yes — set once, never null after construction</td><td>No — must stay mutable</td></tr>
+              <tr><td>Is the dependency visible from outside?</td><td>Yes — right there in the constructor signature</td><td>No — hidden inside the class body</td></tr>
+              <tr><td>Easy to unit test without Spring?</td><td>Yes — <code class="inline">new GreetingClientConstructor(fake)</code></td><td>Hard — needs reflection or a Spring context</td></tr>
+              <tr><td>Recommended by the Spring team?</td><td>Yes, for exactly these reasons</td><td>Discouraged, but still common in older code</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p><code class="inline">GET /api/v1/demo/beans/greeting?name=Jahnvi</code> calls both clients and returns both greetings, so you can see they behave identically at runtime — the difference is only in how maintainable and testable the code is.</p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-beans-annotations">
+        <span class="eyebrow">2.1.3 · Spring Core</span>
+        <h2>Spring Beans &amp; Annotations</h2>
+        <p>
+          A <b>bean</b> is just an object the Spring container creates and manages instead
+          of you. You mark a class so Spring's component scan will pick it up:
+          <code class="inline">@Component</code> is the generic form, and
+          <code class="inline">@Service</code>, <code class="inline">@Repository</code>
+          and <code class="inline">@Controller</code> / <code class="inline">@RestController</code>
+          are the same mechanism with a label that documents the class's role (a
+          "stereotype"). When more than one implementation of an interface exists,
+          <code class="inline">@Qualifier</code> — or, as below, a bean name — tells Spring
+          which one to inject.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">beans/EmailNotificationService.java + SmsNotificationService.java</span></div>
+          <pre class="code" data-lang="java"><code>public interface NotificationService {
+    String send(String message);
+}
+
+@Service("email")
+public class EmailNotificationService implements NotificationService {
+    public String send(String message) { return "Email sent: " + message; }
+}
+
+@Service("sms")
+public class SmsNotificationService implements NotificationService {
+    public String send(String message) { return "SMS sent: " + message; }
+}</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">controller/BeanDemoController.java <span class="lang">excerpt</span></span></div>
+          <pre class="code" data-lang="java"><code>// Spring auto-injects EVERY NotificationService bean into this map,
+// keyed by bean name ("email", "sms") — no @Qualifier needed on this
+// particular injection point because we asked for all of them at once.
+private final Map&lt;String, NotificationService&gt; notificationServicesByQualifier;
+
+@GetMapping("/notify")
+public String notify(@RequestParam String channel) {
+    NotificationService service = notificationServicesByQualifier.get(channel);
+    return service.send("Your order has shipped!");
+}</code></pre>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>Stereotype annotations you'll find throughout <code class="inline">com.gvp.unit2</code>:</p>
+          <ul>
+            <li><code class="inline">@Component</code> — generic beans (<code class="inline">beans/*</code>)</li>
+            <li><code class="inline">@Service</code> — business logic (<code class="inline">BookServiceImpl</code>, <code class="inline">CategoryServiceImpl</code>)</li>
+            <li><code class="inline">@Repository</code> — data access (<code class="inline">BookRepository</code>, <code class="inline">CategoryRepository</code>)</li>
+            <li><code class="inline">@RestController</code> — HTTP entry points (<code class="inline">controller/*</code>)</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="block" id="sec-bean-scopes">
+        <span class="eyebrow">2.1.4 · Spring Core</span>
+        <h2>Bean Scopes</h2>
+        <p>
+          Scope answers: "when I ask for this bean, do I get the same instance as last
+          time, or a new one?" The three you'll meet most:
+        </p>
+        <ul>
+          <li><b>singleton</b> (default) — exactly one instance for the whole application</li>
+          <li><b>prototype</b> — a brand-new instance every single time it's requested</li>
+          <li><b>request</b> (web-only) — one instance per HTTP request, shared by everything handling that request</li>
+        </ul>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">beans/SingletonScopedBean.java &amp; PrototypeScopedBean.java &amp; RequestScopedBean.java</span></div>
+          <pre class="code" data-lang="java"><code>@Component // default scope = singleton
+public class SingletonScopedBean {
+    private final int instanceHashCode = System.identityHashCode(this);
+}
+
+@Component
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+public class PrototypeScopedBean {
+    private final int instanceHashCode = System.identityHashCode(this);
+}
+
+@Component
+@Scope(value = WebApplicationContext.SCOPE_REQUEST,
+       proxyMode = ScopedProxyMode.TARGET_CLASS) // lets it inject into a singleton controller
+public class RequestScopedBean {
+    private final int instanceHashCode = System.identityHashCode(this);
+}</code></pre>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p>Call <code class="inline">GET /api/v1/demo/beans/scopes</code> a few times in a row:</p>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">response <span class="lang">json</span></span></div>
+          <pre class="code" data-lang="json"><code>{
+  "singletonHashCode": 1078834804,
+  "prototypeHashCode": 469629074,
+  "requestScopedHashCode": 1265361213,
+  "note": "singletonHashCode never changes; prototypeHashCode changes on every call; requestScopedHashCode changes on every HTTP request but is stable within one request"
+}</code></pre>
+        </div>
+        <p>Refresh again and only <code class="inline">singletonHashCode</code> stays exactly the same — that's the whole concept, observed instead of memorized.</p>
+      </section>
+
+      <section class="block" id="sec-bean-lifecycle">
+        <span class="eyebrow">2.1.5 · Spring Core</span>
+        <h2>Bean Lifecycle</h2>
+        <p>
+          A bean isn't just "created." It goes through stages: constructed, dependencies
+          injected, initialization callbacks run, then — much later — destruction
+          callbacks run when the application shuts down. Spring gives you three ways to
+          hook into this, and this project uses all three so you can compare them:
+        </p>
+        <ol>
+          <li><code class="inline">@PostConstruct</code> / <code class="inline">@PreDestroy</code> — annotate a method on your own class</li>
+          <li><code class="inline">InitializingBean</code> / <code class="inline">DisposableBean</code> — implement Spring's interfaces</li>
+          <li><code class="inline">@Bean(initMethod=, destroyMethod=)</code> — for classes you don't own / can't annotate</li>
+        </ol>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">beans/LifecycleDemoBean.java</span></div>
+          <pre class="code" data-lang="java"><code>@Component
+public class LifecycleDemoBean implements InitializingBean, DisposableBean {
+
+    public LifecycleDemoBean() {
+        log.info("1. Constructor - dependencies not yet injected here");
+    }
+
+    @PostConstruct
+    public void onPostConstruct() {
+        log.info("2. @PostConstruct - safe to use injected dependencies now");
+    }
+
+    @Override
+    public void afterPropertiesSet() {
+        log.info("3. InitializingBean.afterPropertiesSet() - alternative to @PostConstruct");
+    }
+
+    @PreDestroy
+    public void onPreDestroy() {
+        log.info("4. @PreDestroy - context is shutting down");
+    }
+
+    @Override
+    public void destroy() {
+        log.info("5. DisposableBean.destroy() - alternative to @PreDestroy");
+    }
+}</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">config/AppConfig.java <span class="lang">the third style</span></span></div>
+          <pre class="code" data-lang="java"><code>@Configuration
+public class AppConfig {
+
+    // ResourcePoolBean is a plain class with NO Spring annotations at all -
+    // useful when the class comes from a library you can't edit.
+    @Bean(initMethod = "init", destroyMethod = "cleanup")
+    public ResourcePoolBean resourcePoolBean() {
+        return new ResourcePoolBean();
+    }
+}</code></pre>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>
+            Start the app and watch the console: you'll see every lifecycle log line fire,
+            in order, before "Started GvpSpringBootUnit2Application" even prints. Stop the
+            app (<code class="inline">Ctrl+C</code>) and the <code class="inline">@PreDestroy</code>
+            / <code class="inline">destroy()</code> lines fire on the way out.
+          </p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-config-classes">
+        <span class="eyebrow">2.1.6 · Spring Core</span>
+        <h2>Configuration Classes</h2>
+        <p>
+          Most beans in this project are found automatically by component scanning
+          (<code class="inline">@Component</code> and friends). But sometimes you need to
+          build a bean explicitly — configuring a third-party object, or wanting one
+          central place that decides how something is wired.
+          <code class="inline">@Configuration</code> classes do that: each
+          <code class="inline">@Bean</code>-annotated method's return value is registered
+          in the container, exactly as if it had been <code class="inline">@Component</code>-scanned.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">config/SwaggerConfig.java</span></div>
+          <pre class="code" data-lang="java"><code>@Configuration
+public class SwaggerConfig {
+
+    @Bean
+    public OpenAPI gvpOpenAPI() {
+        return new OpenAPI().info(new Info()
+            .title("GVP Book Store API")
+            .description("Unit 2 demo: Spring Core, Spring Boot and Spring MVC concepts.")
+            .version("1.0.0"));
+    }
+}</code></pre>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>
+            <code class="inline">config/AppConfig.java</code> and
+            <code class="inline">config/SwaggerConfig.java</code> are both
+            <code class="inline">@Configuration</code> classes. The main class,
+            <code class="inline">GvpSpringBootUnit2Application</code>, is itself a
+            <code class="inline">@Configuration</code> class in disguise —
+            <code class="inline">@SpringBootApplication</code> is
+            <code class="inline">@Configuration</code> + <code class="inline">@EnableAutoConfiguration</code>
+            + <code class="inline">@ComponentScan</code> bundled into one annotation.
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           2.2 SPRING BOOT
+      ========================================================== -->
+
+      <section class="block" id="sec-auto-config">
+        <span class="eyebrow">2.2.1 · Spring Boot</span>
+        <h2>Auto Configuration</h2>
+        <p>
+          This is Spring Boot's signature move. At startup, it inspects your classpath and
+          your existing beans, and configures infrastructure you didn't ask for explicitly
+          — but clearly need, based on what's present. See a JSON library and a servlet
+          API on the classpath? Auto-configure Jackson message converters. See
+          <code class="inline">spring-boot-starter-web</code>? Auto-configure an embedded
+          Tomcat and a <code class="inline">DispatcherServlet</code>.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">pom.xml <span class="lang">excerpt</span></span></div>
+          <pre class="code" data-lang="xml"><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>
+            That one dependency is the entire reason <code class="inline">mvn spring-boot:run</code>
+            gives you a running web server on port 8080 with zero manual server setup.
+            Nobody wrote a <code class="inline">main()</code> method that configures Tomcat
+            — <code class="inline">GvpSpringBootUnit2Application.main()</code> just calls
+            <code class="inline">SpringApplication.run(...)</code> and auto-configuration
+            does the rest.
+          </p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-starters">
+        <span class="eyebrow">2.2.2 · Spring Boot</span>
+        <h2>Starter Dependencies</h2>
+        <p>
+          A "starter" is a curated bundle of dependencies for one job, so you add one line
+          to <code class="inline">pom.xml</code> instead of guessing a dozen compatible
+          library versions yourself.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Starter</th><th>Gives you</th></tr></thead>
+            <tbody>
+              <tr><td><code class="inline">spring-boot-starter-web</code></td><td>Embedded Tomcat, Spring MVC, Jackson JSON</td></tr>
+              <tr><td><code class="inline">spring-boot-starter-validation</code></td><td>Bean Validation (<code class="inline">@Valid</code>, <code class="inline">@NotBlank</code>, etc.)</td></tr>
+              <tr><td><code class="inline">springdoc-openapi-starter-webmvc-ui</code></td><td>Swagger UI + OpenAPI docs, generated from your controllers</td></tr>
+              <tr><td><code class="inline">spring-boot-configuration-processor</code></td><td>IDE autocomplete for custom <code class="inline">application.properties</code> keys</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>Deliberately absent: <code class="inline">spring-boot-starter-data-jpa</code> and any database driver — there is no database in this project by design, so nothing data-access-related was added.</p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-app-properties">
+        <span class="eyebrow">2.2.3 · Spring Boot</span>
+        <h2>Configuration via application.properties</h2>
+        <p>
+          External configuration keeps values — ports, feature flags, credentials — out of
+          your Java code, so the same compiled jar can behave differently in different
+          environments just by changing a properties file.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">application.properties</span></div>
+          <pre class="code" data-lang="properties"><code>spring.application.name=gvp-spring-boot-unit2
+spring.profiles.active=dev
+server.port=8080
+
+app.name=GVP Book Store API
+app.version=1.0.0
+app.support-email=support@gvpbookstore.com
+app.feature.notifications-enabled=true
+app.feature.max-books-per-category=200
+
+logging.level.root=INFO
+logging.level.com.gvp.unit2=DEBUG</code></pre>
+        </div>
+
+        <p>Custom <code class="inline">app.*</code> keys are only useful if something reads them. Rather than sprinkling <code class="inline">@Value("${app.foo}")</code> everywhere, this project binds the whole group into one typed object:</p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">config/AppProperties.java <span class="lang">excerpt</span></span></div>
+          <pre class="code" data-lang="java"><code>@ConfigurationProperties(prefix = "app")
+public class AppProperties {
+    private String name;
+    private String version;
+    private String supportEmail;
+    private final Feature feature = new Feature();
+    // getters / setters ...
+
+    public static class Feature {
+        private boolean notificationsEnabled;
+        private int maxBooksPerCategory;
+        // getters / setters ...
+    }
+}</code></pre>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p><code class="inline">GET /api/v1/demo/env</code> prints every one of these values back to you, straight from the running application.</p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-profiles">
+        <span class="eyebrow">2.2.4 · Spring Boot</span>
+        <h2>Profiles</h2>
+        <p>
+          A profile is a named slice of configuration that's only active when you say so.
+          <code class="inline">application-dev.properties</code> only takes effect when
+          <code class="inline">dev</code> is active; <code class="inline">application-prod.properties</code>
+          only when <code class="inline">prod</code> is active. Beans can be scoped to a
+          profile too, with <code class="inline">@Profile</code>.
+        </p>
+
+        <div class="grid-2">
+          <div class="code-card">
+            <div class="code-head"><span class="code-file">application-dev.properties</span></div>
+            <pre class="code" data-lang="properties"><code>logging.level.com.gvp.unit2=DEBUG
+app.environment-message=Running in DEV mode - \
+verbose logging, mock data resets on restart</code></pre>
+          </div>
+          <div class="code-card">
+            <div class="code-head"><span class="code-file">application-prod.properties</span></div>
+            <pre class="code" data-lang="properties"><code>logging.level.com.gvp.unit2=WARN
+app.environment-message=Running in PROD mode - \
+minimal logging, data is production-sensitive</code></pre>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">beans/DevWelcomeMessageProvider.java &amp; ProdWelcomeMessageProvider.java</span></div>
+          <pre class="code" data-lang="java"><code>@Component
+@Profile("dev")
+public class DevWelcomeMessageProvider implements WelcomeMessageProvider {
+    public String message() {
+        return "Welcome, developer! You're on the DEV profile...";
+    }
+}
+
+@Component
+@Profile("prod")
+public class ProdWelcomeMessageProvider implements WelcomeMessageProvider {
+    public String message() {
+        return "Welcome to GVP Book Store. You're on the PROD profile...";
+    }
+}</code></pre>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p>Restart with <code class="inline">mvn spring-boot:run -Dspring-boot.run.arguments=--spring.profiles.active=prod</code>, then hit <code class="inline">GET /api/v1/demo/env</code> again — the welcome message and log verbosity both change, with zero code changes.</p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-env-properties">
+        <span class="eyebrow">2.2.5 · Spring Boot</span>
+        <h2>Environment Properties</h2>
+        <p>
+          Spring Boot gives you three ways to read configuration back out at runtime, and
+          this project's environment demo endpoint uses all three side by side so you can
+          compare them directly:
+        </p>
+        <ol>
+          <li>The <code class="inline">Environment</code> object — ask the container directly (e.g. which profiles are active)</li>
+          <li><code class="inline">@Value("${key}")</code> — inject one property straight into a field</li>
+          <li><code class="inline">@ConfigurationProperties</code> — type-safe binding of a whole group (see <a href="#sec-app-properties">above</a>)</li>
+        </ol>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">controller/EnvironmentController.java</span></div>
+          <pre class="code" data-lang="java"><code>@RestController
+@RequestMapping("/api/v1/demo/env")
+public class EnvironmentController {
+
+    private final Environment environment;      // (1) ask the container
+    private final AppProperties appProperties;  // (3) typed property group
+    private final WelcomeMessageProvider welcomeMessageProvider;
+
+    @Value("${server.port}")                    // (2) single property
+    private String serverPort;
+
+    @GetMapping
+    public Map&lt;String, Object&gt; environmentInfo() {
+        Map&lt;String, Object&gt; result = new LinkedHashMap&lt;&gt;();
+        result.put("activeProfiles", environment.getActiveProfiles());
+        result.put("serverPortViaValueAnnotation", serverPort);
+        result.put("appName", appProperties.getName());
+        result.put("notificationsEnabled", appProperties.getFeature().isNotificationsEnabled());
+        result.put("profileSpecificWelcomeMessage", welcomeMessageProvider.message());
+        return result;
+    }
+}</code></pre>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p><code class="inline">GET /api/v1/demo/env</code> returns:</p>
+        </div>
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">response <span class="lang">json</span></span></div>
+          <pre class="code" data-lang="json"><code>{
+  "activeProfiles": ["dev"],
+  "serverPortViaValueAnnotation": "8080",
+  "appName": "GVP Book Store API",
+  "notificationsEnabled": true,
+  "profileSpecificWelcomeMessage": "Welcome, developer! You're on the DEV profile..."
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="block" id="sec-logging">
+        <span class="eyebrow">2.2.6 · Spring Boot</span>
+        <h2>Logging</h2>
+        <p>
+          Spring Boot wires up SLF4J + Logback by default just from
+          <code class="inline">spring-boot-starter-web</code> being present — another small
+          case of auto-configuration. Every class that needs to log gets its own
+          <code class="inline">Logger</code>, named after the class, so log lines always
+          show you exactly where they came from.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">service/BookServiceImpl.java <span class="lang">excerpt</span></span></div>
+          <pre class="code" data-lang="java"><code>private static final Logger log = LoggerFactory.getLogger(BookServiceImpl.class);
+
+public BookResponse create(BookRequest request) {
+    requireCategoryExists(request.getCategoryId());
+    Book saved = bookRepository.save(book);
+    log.info("Created book '{}' with id {}", saved.getTitle(), saved.getId());
+    return toResponse(saved);
+}</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">application.properties <span class="lang">logging config</span></span></div>
+          <pre class="code" data-lang="properties"><code>logging.level.root=INFO
+logging.level.com.gvp.unit2=DEBUG
+logging.pattern.console=%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</code></pre>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>Two log levels are set on purpose: everything Spring's own internals log stays at <code class="inline">INFO</code> (<code class="inline">logging.level.root</code>), while this project's own package <code class="inline">com.gvp.unit2</code> logs at <code class="inline">DEBUG</code> — so you see your own app's detail without wading through framework noise.</p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-clr">
+        <span class="eyebrow">2.2.7 · Spring Boot</span>
+        <h2>CommandLineRunner</h2>
+        <p>
+          <code class="inline">CommandLineRunner</code> is a functional interface with one
+          method, <code class="inline">run(String... args)</code>, that Spring Boot calls
+          exactly once, right after the application context is fully built — the perfect
+          hook for startup work. This project has no database, so it's used here to seed
+          mock data. <code class="inline">@Order</code> controls which runner goes first
+          when there's more than one.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">runner/DataSeeder.java <span class="lang">@Order(1)</span></span></div>
+          <pre class="code" data-lang="java"><code>@Component
+@Order(1)
+public class DataSeeder implements CommandLineRunner {
+
+    @Override
+    public void run(String... args) {
+        log.info("Seeding mock data (no database configured)...");
+        Category fiction = categoryRepository.save(new Category(null, "Fiction", "..."));
+        bookRepository.save(new Book(null, "The Silent Patient", "Alex Michaelides",
+            "9781250301697", fiction.getId(), new BigDecimal("14.99"), 25, LocalDate.of(2019, 2, 5)));
+        // ...more books
+    }
+}</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">runner/StartupInfoLogger.java <span class="lang">@Order(2)</span></span></div>
+          <pre class="code" data-lang="java"><code>@Component
+@Order(2) // runs AFTER DataSeeder, since 2 &gt; 1
+public class StartupInfoLogger implements CommandLineRunner {
+
+    @Override
+    public void run(String... args) {
+        log.info(" {} v{}", appProperties.getName(), appProperties.getVersion());
+        log.info(" Active profile(s): {}", String.join(", ", environment.getActiveProfiles()));
+        log.info(" Swagger UI       : http://localhost:{}/swagger-ui.html",
+            environment.getProperty("server.port"));
+    }
+}</code></pre>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>Restart the app and read the console top to bottom — you're watching, in real time, the exact order Spring Boot guarantees: bean lifecycle callbacks, then <code class="inline">CommandLineRunner</code>s in <code class="inline">@Order</code> sequence, then the app is ready for requests.</p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           2.3 SPRING MVC
+      ========================================================== -->
+
+      <section class="block" id="sec-mvc-architecture">
+        <span class="eyebrow">2.3.1 · Spring MVC</span>
+        <h2>Spring MVC Architecture</h2>
+        <p>
+          Every HTTP request into a Spring MVC app passes through the same front
+          controller: the <code class="inline">DispatcherServlet</code>. It doesn't
+          contain any business logic itself — it's a traffic cop that finds the right
+          controller method for the incoming URL, invokes it, and converts whatever comes
+          back into an HTTP response.
+        </p>
+
+        <div class="flow">
+          <div class="flow-step"><b>Client</b><span>curl / browser / Swagger UI</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><b>DispatcherServlet</b><span>front controller, auto-configured</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><b>Controller</b><span>@RequestMapping method match</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><b>Service → Repository</b><span>business logic, mock data</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><b>JSON response</b><span>Jackson serializes the return value</span></div>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>Because every controller is <code class="inline">@RestController</code> (not plain <code class="inline">@Controller</code>), the "convert to a response" step is always "serialize the return value straight to JSON" — there are no server-rendered view templates anywhere in this app.</p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-controllers">
+        <span class="eyebrow">2.3.2 · Spring MVC</span>
+        <h2>Controllers</h2>
+        <p>
+          <code class="inline">@RestController</code> = <code class="inline">@Controller</code>
+          + <code class="inline">@ResponseBody</code>: every method's return value is
+          written directly to the HTTP response body instead of being resolved to a view
+          name. <code class="inline">@RequestMapping</code> on the class sets a shared URL
+          prefix for every method inside it.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">controller/BookController.java <span class="lang">excerpt</span></span></div>
+          <pre class="code" data-lang="java"><code>@RestController
+@RequestMapping("/api/v1/books")
+@Tag(name = "Books", description = "CRUD for the book catalog (in-memory mock data)")
+public class BookController {
+
+    private final BookService bookService;
+
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
+    }
+    // ...request-mapped methods below
+}</code></pre>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>In this project</p>
+          <p>Three controllers exist: <code class="inline">BookController</code> and <code class="inline">CategoryController</code> hold the real domain CRUD; <code class="inline">BeanDemoController</code> and <code class="inline">EnvironmentController</code> exist purely to make Spring Core / Spring Boot concepts observable over HTTP.</p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-request-mapping">
+        <span class="eyebrow">2.3.3 · Spring MVC</span>
+        <h2>Request Mapping</h2>
+        <p>
+          <code class="inline">@GetMapping</code>, <code class="inline">@PostMapping</code>,
+          <code class="inline">@PutMapping</code> and <code class="inline">@DeleteMapping</code>
+          are shorthand for <code class="inline">@RequestMapping(method = ...)</code> — each
+          one ties an HTTP verb + a URL pattern to one Java method.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method</th><th>Route</th><th>Handler</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method-badge get">GET</span></td><td><code class="inline">/api/v1/books</code></td><td><code class="inline">getAllBooks(categoryId, inStock)</code></td></tr>
+              <tr><td><span class="method-badge get">GET</span></td><td><code class="inline">/api/v1/books/{id}</code></td><td><code class="inline">getBookById(id)</code></td></tr>
+              <tr><td><span class="method-badge post">POST</span></td><td><code class="inline">/api/v1/books</code></td><td><code class="inline">createBook(request)</code></td></tr>
+              <tr><td><span class="method-badge put">PUT</span></td><td><code class="inline">/api/v1/books/{id}</code></td><td><code class="inline">updateBook(id, request)</code></td></tr>
+              <tr><td><span class="method-badge delete">DELETE</span></td><td><code class="inline">/api/v1/books/{id}</code></td><td><code class="inline">deleteBook(id)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p><code class="inline">curl -X DELETE http://localhost:8080/api/v1/books/3</code> — then <code class="inline">GET /api/v1/books</code> again and it's gone (until you restart the app and the seeder rebuilds it).</p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-params-pathvars">
+        <span class="eyebrow">2.3.4 · Spring MVC</span>
+        <h2>Request Parameters &amp; Path Variables</h2>
+        <p>
+          A <b>path variable</b> is part of the URL's structure and identifies a specific
+          resource (<code class="inline">/books/3</code> — book number 3). A
+          <b>request parameter</b> is an optional query-string modifier
+          (<code class="inline">?categoryId=3&amp;inStock=true</code> — filters on a
+          collection). Spring binds both straight to method parameters.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">controller/BookController.java <span class="lang">excerpt</span></span></div>
+          <pre class="code" data-lang="java"><code>@GetMapping
+public ApiResponse&lt;List&lt;BookResponse&gt;&gt; getAllBooks(
+        @RequestParam(required = false) Long categoryId,
+        @RequestParam(required = false) Boolean inStock) {
+    return ApiResponse.ok("Books fetched successfully",
+        bookService.findAll(categoryId, inStock));
+}
+
+@GetMapping("/{id}")
+public ApiResponse&lt;BookResponse&gt; getBookById(@PathVariable Long id) {
+    return ApiResponse.ok("Book fetched successfully", bookService.findById(id));
+}</code></pre>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p><code class="inline">curl "http://localhost:8080/api/v1/books?categoryId=3&amp;inStock=true"</code> — only Technology books currently in stock come back.</p>
+        </div>
+      </section>
+
+      <section class="block" id="sec-body">
+        <span class="eyebrow">2.3.5 · Spring MVC</span>
+        <h2>Request Body &amp; Response Body</h2>
+        <p>
+          <code class="inline">@RequestBody</code> tells Spring to deserialize the incoming
+          JSON payload straight into a Java object (Jackson does the conversion).
+          <code class="inline">ResponseEntity&lt;T&gt;</code> lets a controller control the
+          exact HTTP status code alongside the body — useful for
+          <code class="inline">201 Created</code> or <code class="inline">204 No Content</code>,
+          which a plain return value can't express.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">controller/BookController.java <span class="lang">excerpt</span></span></div>
+          <pre class="code" data-lang="java"><code>@PostMapping
+public ResponseEntity&lt;ApiResponse&lt;BookResponse&gt;&gt; createBook(@Valid @RequestBody BookRequest request) {
+    BookResponse created = bookService.create(request);
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(ApiResponse.ok("Book created successfully", created));
+}</code></pre>
+        </div>
+
+        <p>Every successful response in this API is wrapped in the same envelope, so clients always know where to look for data vs. metadata:</p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">model/dto/ApiResponse.java</span></div>
+          <pre class="code" data-lang="java"><code>public class ApiResponse&lt;T&gt; {
+    private boolean success;
+    private String message;
+    private T data;
+    private LocalDateTime timestamp;
+
+    public static &lt;T&gt; ApiResponse&lt;T&gt; ok(String message, T data) {
+        return new ApiResponse&lt;&gt;(true, message, data);
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="block" id="sec-validation">
+        <span class="eyebrow">2.3.6 · Spring MVC</span>
+        <h2>Validation</h2>
+        <p>
+          Bean Validation annotations describe the rules a DTO's fields must satisfy.
+          Adding <code class="inline">@Valid</code> in front of a
+          <code class="inline">@RequestBody</code> parameter tells Spring to check those
+          rules automatically, before your method body even runs — invalid requests never
+          reach your business logic.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">model/dto/BookRequest.java <span class="lang">excerpt</span></span></div>
+          <pre class="code" data-lang="java"><code>public class BookRequest {
+
+    @NotBlank(message = "title is required")
+    private String title;
+
+    @NotBlank(message = "isbn is required")
+    @Pattern(regexp = "^(97(8|9))?\\d{9}(\\d|X)$", message = "isbn must be a valid ISBN-10 or ISBN-13")
+    private String isbn;
+
+    @NotNull(message = "price is required")
+    @DecimalMin(value = "0.0", inclusive = false, message = "price must be greater than 0")
+    private BigDecimal price;
+
+    @NotNull(message = "stock is required")
+    @Min(value = 0, message = "stock cannot be negative")
+    private Integer stock;
+}</code></pre>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p><code class="inline">curl -X POST http://localhost:8080/api/v1/books -H "Content-Type: application/json" -d '{}'</code> — an empty body trips every rule at once:</p>
+        </div>
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">response <span class="lang">json · 400 Bad Request</span></span></div>
+          <pre class="code" data-lang="json"><code>{
+  "status": 400,
+  "error": "Validation Failed",
+  "message": "One or more fields are invalid",
+  "path": "/api/v1/books",
+  "fieldErrors": {
+    "title": "title is required",
+    "author": "author is required",
+    "isbn": "isbn is required",
+    "categoryId": "categoryId is required",
+    "price": "price is required",
+    "stock": "stock is required",
+    "publishedDate": "publishedDate is required"
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="block" id="sec-exceptions">
+        <span class="eyebrow">2.3.7 · Spring MVC</span>
+        <h2>Exception Handling</h2>
+        <p>
+          Without central handling, every controller method would need its own
+          <code class="inline">try/catch</code>. <code class="inline">@RestControllerAdvice</code>
+          intercepts exceptions thrown <i>anywhere</i> in the request-handling chain — a
+          controller, a service, deep inside validation — and lets one class decide how
+          each exception type becomes an HTTP response.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">exception/GlobalExceptionHandler.java <span class="lang">excerpt</span></span></div>
+          <pre class="code" data-lang="java"><code>@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ApiError&gt; handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
+        ApiError error = new ApiError(404, "Not Found", ex.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ApiError&gt; handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
+        Map&lt;String, String&gt; fieldErrors = new HashMap&lt;&gt;();
+        ex.getBindingResult().getFieldErrors().forEach(fe -&gt;
+            fieldErrors.put(fe.getField(), fe.getDefaultMessage()));
+        return ResponseEntity.badRequest().body(new ApiError(400, "Validation Failed",
+            "One or more fields are invalid", request.getRequestURI(), fieldErrors));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ApiError&gt; handleGeneric(Exception ex, HttpServletRequest request) {
+        return ResponseEntity.internalServerError().body(new ApiError(500,
+            "Internal Server Error", "Something went wrong. Please try again later.", request.getRequestURI()));
+    }
+}</code></pre>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p><code class="inline">curl http://localhost:8080/api/v1/books/999</code> — <code class="inline">BookServiceImpl</code> throws <code class="inline">ResourceNotFoundException</code>, and the handler above turns it into a clean <code class="inline">404</code> instead of a raw stack trace.</p>
+        </div>
+      </section>
+
+      <!-- ============ SWAGGER ============ -->
+      <section class="block" id="sec-swagger">
+        <span class="eyebrow">Bonus</span>
+        <h2>Swagger / OpenAPI</h2>
+        <p>
+          Swagger UI reads an OpenAPI specification and turns it into an interactive page
+          where you can browse every endpoint and fire real requests from the browser —
+          no Postman required. <code class="inline">springdoc-openapi</code> generates that
+          specification automatically by scanning your <code class="inline">@RestController</code>
+          classes; annotations like <code class="inline">@Tag</code>,
+          <code class="inline">@Operation</code> and <code class="inline">@Parameter</code>
+          just add human-readable descriptions on top.
+        </p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="code-file">pom.xml</span></div>
+          <pre class="code" data-lang="xml"><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springdoc&lt;/groupId&gt;
+    &lt;artifactId&gt;springdoc-openapi-starter-webmvc-ui&lt;/artifactId&gt;
+    &lt;version&gt;2.8.6&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+        </div>
+
+        <div class="note note--project">
+          <p class="note-label"><span class="dot"></span>Worth knowing</p>
+          <p>
+            This project originally used springdoc <code class="inline">2.6.0</code>, which
+            crashed on Spring Boot 3.5.3 with a <code class="inline">NoSuchMethodError</code>
+            — a real example of framework version drift. Bumping to
+            <code class="inline">2.8.6</code> fixed it. Library versions matter, especially
+            around major Spring Framework releases.
+          </p>
+        </div>
+
+        <div class="note note--try">
+          <p class="note-label"><span class="dot"></span>Try it</p>
+          <p>Open <code class="inline">http://localhost:8080/swagger-ui.html</code> — every endpoint in this guide is there, grouped by the <code class="inline">@Tag</code> on its controller, ready to click "Try it out."</p>
+        </div>
+      </section>
+
+      <!-- ============ CHEATSHEET ============ -->
+      <section class="block" id="sec-cheatsheet">
+        <span class="eyebrow">Reference</span>
+        <h2>Cheat sheet</h2>
+        <p>Everything in this guide, as one quick-scan table for revision before a viva or exam.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Syllabus topic</th><th>Where to look</th></tr></thead>
+            <tbody>
+              <tr><td>IoC / DI</td><td><code class="inline">service/BookServiceImpl.java</code></td></tr>
+              <tr><td>Constructor vs field injection</td><td><code class="inline">beans/GreetingClient*.java</code></td></tr>
+              <tr><td>Beans &amp; annotations</td><td><code class="inline">beans/*</code>, <code class="inline">@Service</code>/<code class="inline">@Repository</code> classes</td></tr>
+              <tr><td>Bean scopes</td><td><code class="inline">beans/*ScopedBean.java</code> → <code class="inline">GET /api/v1/demo/beans/scopes</code></td></tr>
+              <tr><td>Bean lifecycle</td><td><code class="inline">beans/LifecycleDemoBean.java</code>, <code class="inline">config/AppConfig.java</code></td></tr>
+              <tr><td>Configuration classes</td><td><code class="inline">config/AppConfig.java</code>, <code class="inline">config/SwaggerConfig.java</code></td></tr>
+              <tr><td>Auto configuration / starters</td><td><code class="inline">pom.xml</code></td></tr>
+              <tr><td>application.properties / profiles</td><td><code class="inline">src/main/resources/*.properties</code></td></tr>
+              <tr><td>Environment properties</td><td><code class="inline">controller/EnvironmentController.java</code> → <code class="inline">GET /api/v1/demo/env</code></td></tr>
+              <tr><td>Logging</td><td>SLF4J <code class="inline">Logger</code> in every service/runner class</td></tr>
+              <tr><td>CommandLineRunner</td><td><code class="inline">runner/DataSeeder.java</code>, <code class="inline">runner/StartupInfoLogger.java</code></td></tr>
+              <tr><td>MVC architecture</td><td>conceptual — see <a href="#sec-mvc-architecture">diagram above</a></td></tr>
+              <tr><td>Controllers / request mapping</td><td><code class="inline">controller/BookController.java</code></td></tr>
+              <tr><td>Params / path variables</td><td><code class="inline">BookController.getAllBooks / getBookById</code></td></tr>
+              <tr><td>Request/response body</td><td><code class="inline">BookController.createBook</code>, <code class="inline">ApiResponse.java</code></td></tr>
+              <tr><td>Validation</td><td><code class="inline">model/dto/BookRequest.java</code></td></tr>
+              <tr><td>Exception handling</td><td><code class="inline">exception/GlobalExceptionHandler.java</code></td></tr>
+              <tr><td>Swagger / OpenAPI</td><td><code class="inline">http://localhost:8080/swagger-ui.html</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagenav">
+          <a href="#top">← <b>Back to top</b></a>
+          <a href="#what-is-spring-boot"><b>Start over</b> →</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  function escapeHtml(s){
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function highlightJava(escaped){
+    var re = /(\/\/[^\n]*)|(\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|(@[A-Za-z_][\w]*)|\b(package|import|public|private|protected|class|interface|extends|implements|static|final|void|new|return|this|super|if|else|for|while|throw|throws|try|catch|finally|enum|record|default|abstract|synchronized|instanceof|null|true|false)\b|\b(\d+\.?\d*[fFdDlL]?)\b/g;
+    return escaped.replace(re, function(m, c1, c2, str, ann, kw, num){
+      if(c1 || c2) return '<span class="tok-comment">'+m+'</span>';
+      if(str) return '<span class="tok-string">'+m+'</span>';
+      if(ann) return '<span class="tok-annotation">'+m+'</span>';
+      if(kw) return '<span class="tok-keyword">'+m+'</span>';
+      if(num) return '<span class="tok-number">'+m+'</span>';
+      return m;
+    });
+  }
+
+  function highlightXml(escaped){
+    var re = /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[A-Za-z][\w:.\-]*)|(&gt;)/g;
+    return escaped.replace(re, function(m, comment, tag, close){
+      if(comment) return '<span class="tok-comment">'+m+'</span>';
+      if(tag) return '<span class="tok-keyword">'+m+'</span>';
+      if(close) return '<span class="tok-keyword">'+m+'</span>';
+      return m;
+    });
+  }
+
+  function highlightProperties(escaped){
+    return escaped.split("\n").map(function(line){
+      if(/^\s*#/.test(line)) return '<span class="tok-comment">'+line+'</span>';
+      var m = line.match(/^([\w.\-]+)(=)(.*)$/);
+      if(m){
+        return '<span class="tok-annotation">'+m[1]+'</span>'+m[2]+'<span class="tok-string">'+m[3]+'</span>';
+      }
+      return line;
+    }).join("\n");
+  }
+
+  function highlightJson(escaped){
+    var re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+\.?\d*)/g;
+    return escaped.replace(re, function(m, str, colon, bool, num){
+      if(str) return '<span class="'+(colon ? "tok-key" : "tok-string")+'">'+str+'</span>'+(colon||"");
+      if(bool) return '<span class="tok-keyword">'+m+'</span>';
+      if(num) return '<span class="tok-number">'+m+'</span>';
+      return m;
+    });
+  }
+
+  function highlightBash(escaped){
+    var re = /(#[^\n]*)|("(?:\\.|[^"\\])*"|'[^']*')/g;
+    return escaped.replace(re, function(m, c, str){
+      if(c) return '<span class="tok-comment">'+m+'</span>';
+      if(str) return '<span class="tok-string">'+m+'</span>';
+      return m;
+    });
+  }
+
+  document.querySelectorAll("pre.code").forEach(function(pre){
+    var codeEl = pre.querySelector("code");
+    if(!codeEl) return;
+    var raw = codeEl.textContent;
+    var lang = pre.getAttribute("data-lang") || "text";
+    var escaped = escapeHtml(raw);
+    var out = escaped;
+    if(lang === "java") out = highlightJava(escaped);
+    else if(lang === "xml") out = highlightXml(escaped);
+    else if(lang === "properties") out = highlightProperties(escaped);
+    else if(lang === "json") out = highlightJson(escaped);
+    else if(lang === "bash") out = highlightBash(escaped);
+    codeEl.innerHTML = out;
+  });
+
+  document.querySelectorAll(".code-card").forEach(function(card){
+    var btn = card.querySelector(".copy-btn");
+    var code = card.querySelector("code");
+    if(!btn || !code) return;
+    btn.addEventListener("click", function(){
+      var text = code.textContent;
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).catch(function(){});
+      }
+      btn.textContent = "Copied";
+      btn.setAttribute("data-copied", "true");
+      setTimeout(function(){ btn.textContent = "Copy"; btn.removeAttribute("data-copied"); }, 1400);
+    });
+  });
+
+  var body = document.body;
+  var toggle = document.getElementById("navToggle");
+  var backdrop = document.getElementById("backdrop");
+  function closeNav(){ body.classList.remove("nav-open"); if(toggle) toggle.setAttribute("aria-expanded","false"); }
+  function openNav(){ body.classList.add("nav-open"); if(toggle) toggle.setAttribute("aria-expanded","true"); }
+  if(toggle){
+    toggle.addEventListener("click", function(){
+      body.classList.contains("nav-open") ? closeNav() : openNav();
+    });
+  }
+  if(backdrop) backdrop.addEventListener("click", closeNav);
+  document.querySelectorAll(".sidebar a").forEach(function(a){
+    a.addEventListener("click", closeNav);
+  });
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".sidebar a[href^='#']"));
+  var sections = navLinks.map(function(a){ return document.getElementById(a.getAttribute("href").slice(1)); }).filter(Boolean);
+  if("IntersectionObserver" in window && sections.length){
+    var byId = {};
+    navLinks.forEach(function(a){ byId[a.getAttribute("href").slice(1)] = a; });
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = byId[entry.target.id];
+        if(!link) return;
+        if(entry.isIntersecting){
+          navLinks.forEach(function(a){ a.removeAttribute("aria-current"); });
+          link.setAttribute("aria-current", "true");
+        }
+      });
+    }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
+    sections.forEach(function(s){ observer.observe(s); });
+  }
+})();
+</script>

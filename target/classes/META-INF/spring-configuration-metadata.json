@@ -1,0 +1,53 @@
+{
+  "groups": [
+    {
+      "name": "app",
+      "type": "com.gvp.unit2.config.AppProperties",
+      "sourceType": "com.gvp.unit2.config.AppProperties"
+    },
+    {
+      "name": "app.feature",
+      "type": "com.gvp.unit2.config.AppProperties$Feature",
+      "sourceType": "com.gvp.unit2.config.AppProperties",
+      "sourceMethod": "getFeature()"
+    }
+  ],
+  "properties": [
+    {
+      "name": "app.environment-message",
+      "type": "java.lang.String",
+      "sourceType": "com.gvp.unit2.config.AppProperties"
+    },
+    {
+      "name": "app.feature.max-books-per-category",
+      "type": "java.lang.Integer",
+      "sourceType": "com.gvp.unit2.config.AppProperties$Feature",
+      "defaultValue": 0
+    },
+    {
+      "name": "app.feature.notifications-enabled",
+      "type": "java.lang.Boolean",
+      "sourceType": "com.gvp.unit2.config.AppProperties$Feature",
+      "defaultValue": false
+    },
+    {
+      "name": "app.name",
+      "type": "java.lang.String",
+      "sourceType": "com.gvp.unit2.config.AppProperties"
+    },
+    {
+      "name": "app.support-email",
+      "type": "java.lang.String",
+      "sourceType": "com.gvp.unit2.config.AppProperties"
+    },
+    {
+      "name": "app.version",
+      "type": "java.lang.String",
+      "sourceType": "com.gvp.unit2.config.AppProperties"
+    }
+  ],
+  "hints": [],
+  "ignored": {
+    "properties": []
+  }
+}
